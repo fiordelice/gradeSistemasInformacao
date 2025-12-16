@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Matriz Curricular UFMS - Sistemas de Informação</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f5f7fa;
+    margin: 20px;
+    color: #222;
+  }
+  h1 {
+    text-align: center;
+    color: #004080;
+    margin-bottom: 20px;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .semestres {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 15px;
+  }
+  .semestre {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0, 64, 128, 0.1);
+    padding: 12px 14px 16px 14px;
+  }
+  .semestre h2 {
+    margin: 0 0 10px 0;
+    font-weight: 700;
+    color: #0074d9;
+    border-bottom: 2px solid #00aaff;
+    padding-bottom: 6px;
+    font-size: 1.2rem;
+  }
+
+  .materia {
+    background-color: #0074d9;
+    color: white;
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    user-select: none;
+    box-shadow: 0 3px 8px rgb(0 116 217 / 0.3);
+  }
+  .materia:hover:not(.bloqueado) {
+    background-color: #005bb5;
+  }
+
+  .materia .titulo {
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+  }
+  .materia .codigo {
+    font-size: 0.85rem;
+    opacity: 0.85;
+    margin-bottom: 4px;
+  }
+  .materia .info {
+    font-size: 0.8rem;
+    opacity: 0.85;
+  }
+  .materia .status {
+    margin-top: 6px;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+
+  /* Status cores */
+  .status-nao { background-color: #ffbf47; color: #4a3c00; }
+  .status-ja { background-color: #28a745; color: white; }
+  .status-reprovado { background-color: #dc3545; color: white; }
+  .status-trancado { background-color: #0056b3; color: white; }
+  .status-tranca-outra { background-color: #6f42c1; color: white; }
+
+  .bloqueado {
+    filter: grayscale(70%);
+    cursor: not-allowed !important;
+    opacity: 0.6;
+    position: relative;
+  }
+  .bloqueado::after {
+    content: "🔒 Pré-requisito";
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    font-size: 0.7rem;
+    background: rgba(220,53,69,0.8);
+    padding: 3px 7px;
+    border-radius: 8px;
+    color: white;
+    pointer-events: none;
+  }
+
+  /* Ajuste fino para celulares */
+  @media (max-width: 600px) {
+    body {
+      margin: 10px 8px;
+    }
+    .semestre h2 {
+      font-size: 1.1rem;
+    }
+    .materia {
+      padding: 7px 8px;
+    }
+    .materia .titulo {
+      font-size: 0.95rem;
+    }
+    .materia .codigo, .materia .info {
+      font-size: 0.75rem;
+    }
+    .materia .status {
+      font-size: 0.85rem;
+    }
+  }
+</style>
+</head>
+<body>
+  <h1>Matriz Curricular UFMS - Sistemas de Informação</h1>
+  <div class="container">
+    <div class="semestres" id="semestresContainer"></div>
+  </div>
+
+<script>
+  const statusData = [
+    {key: 'status-nao', text: 'Não fiz'},           // amarelo
+    {key: 'status-ja', text: 'Já passou'},          // verde
+    {key: 'status-reprovado', text: 'Reprovado'},   // vermelho
+    {key: 'status-trancado', text: 'Trancado'},     // azul
+    {key: 'status-tranca-outra', text: 'Tranca outra'} // roxo
+  ];
+
+  const materias = {
+    1: [
+      {id:'1-1', codigo:'0709.001.917-0', nome:'Algoritmos e Programação I', carga:'102 H', creditos:'S/P', prereq:[]},
+      {id:'1-2', codigo:'0709.000.335-4', nome:'Fundamentos de Tecnologia da Informação', carga:'68 H', creditos:'S/P', prereq:[]},
+      {id:'1-3', codigo:'0709.001.913-3', nome:'Laboratório de Algoritmos e Programação I', carga:'34 H', creditos:'S/P', prereq:[]},
+      {id:'1-4', codigo:'0709.002.146-3', nome:'Matemática Elementar', carga:'68 H', creditos:'S/P', prereq:[]},
+      {id:'1-5', codigo:'0709.001.891-3', nome:'Modelagem de Processos de Negócio', carga:'68 H', creditos:'S/P', prereq:[]}
+    ],
+    2: [
+      {id:'2-1', codigo:'0709.001.914-2', nome:'Laboratório de Algoritmos e Programação II', carga:'34 H', creditos:'2 P', prereq:['1-1','1-3']},
+      {id:'2-2', codigo:'0709.001.904-4', nome:'Engenharia de Software', carga:'68 H', creditos:'S/P', prereq:[]},
+      {id:'2-3', codigo:'0709.000.332-0', nome:'Algoritmos e Programação II', carga:'102 H', creditos:'2 P', prereq:['1-1']},
+      {id:'2-4', codigo:'0709.000.331-1', nome:'Fundamentos da Teoria da Computação', carga:'68 H', creditos:'S/P', prereq:[]},
+      {id:'2-5', codigo:'0709.002.192-8', nome:'Fundamentos da Administração', carga:'68 H', creditos:'S/P', prereq:[]}
+    ],
+    3: [
+      {id:'3-1', codigo:'0709.001.900-8', nome:'Gerência de Projetos', carga:'68 H', creditos:'S/P', prereq:[]},
+      {id:'3-2', codigo:'0709.000.341-9', nome:'Estruturas de Dados e Programação I', carga:'68 H', creditos:'2 P', prereq:['2-3']},
+      {id:'3-3', codigo:'0709.000.330-3', nome:'Introdução a Sistemas Digitais', carga:'68 H', creditos:'S/P', prereq:[]},
+      {id:'3-4', codigo:'0709.001.903-5', nome:'Linguagem de Programação Orientada a Objetos', carga:'68 H', creditos:'2 P', prereq:['2-3']},
+      {id:'3-5', codigo:'0709.001.886-0', nome:'Banco de Dados', carga:'68 H', creditos:'2 P', prereq:[]}
+    ],
+    4: [
+      {id:'4-1', codigo:'0709.001.901-7', nome:'Análise e Projeto de Software Orientado a Objetos', carga:'68 H', creditos:'1 P', prereq:['3-4']},
+      {id:'4-2', codigo:'0709.001.918-9', nome:'Programação para Web', carga:'68 H', creditos:'1 P', prereq:['3-4']},
+      {id:'4-3', codigo:'0709.000.333-8', nome:'Arquitetura de Computadores I', carga:'68 H', creditos:'1 P', prereq:['3-3']},
+      {id:'4-4', codigo:'0709.001.919-8', nome:'Laboratório de Banco de Dados', carga:'68 H', creditos:'1 P', prereq:['3-5']},
+      {id:'4-5', codigo:'0709.001.897-8', nome:'Estatística', carga:'68 H', creditos:'1 P', prereq:[]}
+    ],
+    5: [
+      {id:'5-1', codigo:'0709.001.896-9', nome:'Inteligência Artificial', carga:'68 H', creditos:'3 P', prereq:['2-3','4-5']},
+      {id:'5-2', codigo:'0709.001.894-0', nome:'Laboratório de Programação para Web', carga:'68 H', creditos:'1 P', prereq:['4-2']},
+      {id:'5-3', codigo:'0709.000.339-7', nome:'Redes de Computadores I', carga:'68 H', creditos:'3 P', prereq:[]},
+      {id:'5-4', codigo:'0709.001.905-3', nome:'Introdução a Sistemas Operacionais', carga:'68 H', creditos:'3 P', prereq:['2-3','4-3']}
+    ],
+    6: [
+      {id:'6-1', codigo:'0709.000.346-0', nome:'Redes de Computadores II', carga:'68 H', creditos:'1 P', prereq:['5-3']},
+      {id:'6-2', codigo:'0709.001.890-4', nome:'Sistemas de Apoio à Decisão', carga:'68 H', creditos:'1 P', prereq:['5-1']},
+      {id:'6-3', codigo:'0709.001.899-6', nome:'Técnicas Avançadas de Desenvolvimento de Software', carga:'68 H', creditos:'1 P', prereq:['3-4']},
+      {id:'6-4', codigo:'0709.001.885-1', nome:'Computação Distribuída', carga:'68 H', creditos:'1 P', prereq:[]}
+    ],
+    7: [
+      {id:'7-1', codigo:'', nome:'Interação Humano‑Computador', carga:'', creditos:'', prereq:[]},
+      {id:'7-2', codigo:'', nome:'Governança de Tecnologia da Informação', carga:'', creditos:'', prereq:[]},
+      {id:'7-3', codigo:'', nome:'Qualidade de Software', carga:'', creditos:'', prereq:[]},
+      {id:'7-4', codigo:'', nome:'Gestão Estratégica', carga:'', creditos:'', prereq:[]}
+    ],
+    8: [
+      {id:'8-1', codigo:'', nome:'Gerenciamento de Serviços de Tecnologia da Informação', carga:'', creditos:'', prereq:[]},
+      {id:'8-2', codigo:'', nome:'Empreendedorismo e Inovação', carga:'', creditos:'', prereq:[]},
+      {id:'8-3', codigo:'', nome:'Segurança e Auditoria de Sistemas', carga:'', creditos:'', prereq:[]},
+      {id:'8-4', codigo:'', nome:'Computação e Sociedade', carga:'', creditos:'', prereq:[]}
+    ]
+  };
+
+  function salvarStatus(id, status) {
+    localStorage.setItem('status-' + id, status);
+  }
+
+  function obterStatus(id) {
+    return localStorage.getItem('status-' + id) || 'status-nao';
+  }
+
+  function checarPreRequisitos(materia) {
+    return materia.prereq.every(prId => obterStatus(prId) === 'status-ja');
+  }
+
+  function atualizarBloqueios() {
+    materiasElements.forEach(({element, materia}) => {
+      const podeAbrir = checarPreRequisitos(materia);
+      const statusAtual = obterStatus(materia.id);
+      if (podeAbrir || statusAtual === 'status-ja') {
+        element.classList.remove('bloqueado');
+      } else {
+        element.classList.add('bloqueado');
+      }
+    });
+  }
+
+  function criarMateriaHTML(materia) {
+    const div = document.createElement('div');
+    div.classList.add('materia');
+    const status = obterStatus(materia.id);
+    div.classList.add(status);
+    div.setAttribute('data-id', materia.id);
+
+    div.innerHTML = `
+      <div class="titulo">${materia.nome}</div>
+      <div class="codigo">${materia.codigo}</div>
+      <div class="info">${materia.creditos} - ${materia.carga}</div>
+      <div class="status">Status: ${statusData.find(s=>s.key === status).text}</div>
+    `;
+
+    div.addEventListener('click', () => {
+      if (div.classList.contains('bloqueado')) return;
+
+      let idx = statusData.findIndex(s => div.classList.contains(s.key));
+      idx = (idx + 1) % statusData.length;
+      div.classList.remove(...statusData.map(s=>s.key));
+      div.classList.add(statusData[idx].key);
+      div.querySelector('.status').textContent = 'Status: ' + statusData[idx].text;
+
+      salvarStatus(materia.id, statusData[idx].key);
+      atualizarBloqueios();
+    });
+
+    return div;
+  }
+
+  const container = document.getElementById('semestresContainer');
+  const materiasElements = [];
+
+  for (const semestre in materias) {
+    const divSem = document.createElement('div');
+    divSem.classList.add('semestre');
+    const h2 = document.createElement('h2');
+    h2.textContent = `Semestre ${semestre}`;
+    divSem.appendChild(h2);
+
+    materias[semestre].forEach(materia => {
+      const divMat = criarMateriaHTML(materia);
+      materiasElements.push({element: divMat, materia});
+      divSem.appendChild(divMat);
+    });
+
+    container.appendChild(divSem);
+  }
+
+  atualizarBloqueios();
+</script>
+</body>
+</html>
+
